@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Audio - One Story a Day for Beginners</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 8px;
+        }
+        
+        .container {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .player-section {
+            padding: 15px;
+            background: #f8f9fa;
+        }
+        
+        .settings {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .setting-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .setting-group label {
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .setting-group select {
+            padding: 8px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            outline: none;
+        }
+        
+        .setting-group select:focus {
+            border-color: #667eea;
+        }
+        
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .current-track {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .current-track h3 {
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+        
+        .current-track .loop-info {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+        
+        .playlist-section {
+            padding: 0 15px 15px;
+        }
+        
+        .playlist-section h2 {
+            margin-bottom: 15px;
+            color: #2d3436;
+            font-size: 16px;
+        }
+        
+        .playlist {
+            list-style: none;
+            max-height: 350px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .playlist li {
+            padding: 12px;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .playlist li:last-child {
+            border-bottom: none;
+        }
+        
+        .playlist li:hover {
+            background: #f8f9fa;
+        }
+        
+        .playlist li.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .playlist li.active:hover {
+            background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
+        }
+        
+        .playlist .track-number {
+            width: 24px;
+            height: 24px;
+            background: #e9ecef;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .playlist li.active .track-number {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .playlist .track-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .playlist .track-duration {
+            color: #6c757d;
+            font-size: 14px;
+        }
+        
+        .playlist li.active .track-duration {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .status-bar {
+            padding: 12px 15px;
+            background: #2d3436;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .status-bar .playing-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-bar .playing-status .dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        @media (max-width: 600px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .settings {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 One Story a Day for Beginners</h1>
+            <p id="monthTitle">January Edition</p>
+        </div>
+        
+        <div class="player-section">
+            <div class="settings">
+                <div class="setting-group">
+                    <label for="monthSelect">选择月份:</label>
+                    <select id="monthSelect">
+                        <option value="01">January (一月)</option>
+                        <option value="02">February (二月)</option>
+                        <option value="03">March (三月)</option>
+                        <option value="04">April (四月)</option>
+                        <option value="05">May (五月)</option>
+                        <option value="06">June (六月)</option>
+                        <option value="07">July (七月)</option>
+                        <option value="08">August (八月)</option>
+                        <option value="09">September (九月)</option>
+                        <option value="10">October (十月)</option>
+                        <option value="11">November (十一月)</option>
+                        <option value="12">December (十二月)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label for="loopCount">单曲循环次数:</label>
+                    <select id="loopCount">
+                        <option value="1">1 次</option>
+                        <option value="2">2 次</option>
+                        <option value="3" selected>3 次</option>
+                        <option value="4">4 次</option>
+                        <option value="5">5 次</option>
+                        <option value="0">无限循环</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-secondary" id="prevBtn" title="上一首">
+                    ⏮ 上一首
+                </button>
+                <button class="btn btn-primary" id="playBtn" title="播放/暂停">
+                    ▶ 播放
+                </button>
+                <button class="btn btn-secondary" id="nextBtn" title="下一首">
+                    下一首 ⏭
+                </button>
+                <button class="btn btn-success" id="playAllBtn" title="顺序播放全部">
+                    ▶▶ 顺序播放
+                </button>
+                <button class="btn btn-danger" id="stopBtn" title="停止播放">
+                    ⏹ 停止
+                </button>
+            </div>
+            
+            <div class="current-track">
+                <h3 id="currentTrackName">选择一个音频开始播放</h3>
+                <div class="loop-info" id="loopInfo"></div>
+            </div>
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div class="time-display">
+                <span id="currentTime">0:00</span>
+                <span id="totalTime">0:00</span>
+            </div>
+        </div>
+        
+        <div class="playlist-section">
+            <h2>📖 音频列表</h2>
+            <div id="loading" class="loading">加载中...</div>
+            <ul class="playlist" id="playlist"></ul>
+        </div>
+        
+        <div class="status-bar">
+            <div class="playing-status">
+                <span class="dot" id="statusDot"></span>
+                <span id="statusText">已停止</span>
+            </div>
+            <span id="trackProgress">0 / 0</span>
+        </div>
+    </div>
+
+    <script>
+        const monthNames = {
+            "01": "January",
+            "02": "February",
+            "03": "March",
+            "04": "April",
+            "05": "May",
+            "06": "June",
+            "07": "July",
+            "08": "August",
+            "09": "September",
+            "10": "October",
+            "11": "November",
+            "12": "December"
+        };
+        
+        const months = {
+            "01": { name: "January", nameCN: "一月", days: 31 },
+            "02": { name: "February", nameCN: "二月", days: 28 },
+            "03": { name: "March", nameCN: "三月", days: 31 },
+            "04": { name: "April", nameCN: "四月", days: 30 },
+            "05": { name: "May", nameCN: "五月", days: 31 },
+            "06": { name: "June", nameCN: "六月", days: 30 },
+            "07": { name: "July", nameCN: "七月", days: 31 },
+            "08": { name: "August", nameCN: "八月", days: 31 },
+            "09": { name: "September", nameCN: "九月", days: 30 },
+            "10": { name: "October", nameCN: "十月", days: 31 },
+            "11": { name: "November", nameCN: "十一月", days: 30 },
+            "12": { name: "December", nameCN: "十二月", days: 31 }
+        };
+        
+        const cachedTitles = {};
+        
+        async function fetchTitles(month) {
+            if (cachedTitles[month]) {
+                return cachedTitles[month];
+            }
+            
+            const monthName = monthNames[month];
+            const url = `https://dc-canada.ca/pages/qr-audio-osad-beginners-${monthName.toLowerCase()}`;
+            
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                const titles = [];
+                const elements = doc.querySelectorAll('p, h2, h3, div');
+                
+                elements.forEach(element => {
+                    const text = element.textContent.trim();
+                    if (text.startsWith('Story ')) {
+                        const match = text.match(/^Story (\d+):?\s*(.+)$/);
+                        if (match) {
+                            titles.push(match[2].trim());
+                        }
+                    }
+                });
+                
+                cachedTitles[month] = titles;
+                return titles;
+            } catch (error) {
+                console.error(`Failed to fetch titles for ${monthName}:`, error);
+                return generateDefaultTitles(month);
+            }
+        }
+        
+        function generateDefaultTitles(month) {
+            const titles = [];
+            const monthData = months[month];
+            for (let i = 1; i <= monthData.days; i++) {
+                titles.push(`Story ${i}`);
+            }
+            return titles;
+        }
+        
+        async function generateTracks(month) {
+            const tracks = [];
+            const monthData = months[month];
+            const titles = await fetchTitles(month);
+            const baseUrl = "https://onestoryaday.ca/files/audio/accompanying/osad/beginners/single/";
+            
+            let titleIndex = 0;
+            for (let i = 1; i <= monthData.days; i++) {
+                const storyNum = String(i).padStart(2, '0');
+                let url = `${baseUrl}b${month}s${storyNum}.mp3`;
+                let title = titles[titleIndex] || `Story ${i}`;
+                
+                if ((month === "01" && i === 2) || (month === "02" && i === 8)) {
+                    tracks.push({
+                        id: i,
+                        title: `Story ${i}: ${title}`,
+                        duration: "04:00",
+                        url: url
+                    });
+                    
+                    titleIndex++;
+                    const title2 = titles[titleIndex] || `Story ${i} (Version 2)`;
+                    tracks.push({
+                        id: i + 0.5,
+                        title: `Story ${i}: ${title2}`,
+                        duration: "04:00",
+                        url: `${baseUrl}b${month}s${storyNum}b.mp3`
+                    });
+                } else {
+                    tracks.push({
+                        id: i,
+                        title: `Story ${i}: ${title}`,
+                        duration: "04:00",
+                        url: url
+                    });
+                }
+                
+                titleIndex++;
+            }
+            return tracks;
+        }
+        
+        const audio = new Audio();
+        let currentIndex = 0;
+        let loopCount = 3;
+        let currentLoop = 0;
+        let isPlaying = false;
+        let isAutoPlaying = false;
+        let currentMonth = "01";
+        let audioData = [];
+        
+        const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const playAllBtn = document.getElementById('playAllBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const monthSelect = document.getElementById('monthSelect');
+        const loopCountSelect = document.getElementById('loopCount');
+        const monthTitle = document.getElementById('monthTitle');
+        const playlist = document.getElementById('playlist');
+        const loading = document.getElementById('loading');
+        const currentTrackName = document.getElementById('currentTrackName');
+        const loopInfo = document.getElementById('loopInfo');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        const currentTime = document.getElementById('currentTime');
+        const totalTime = document.getElementById('totalTime');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const trackProgress = document.getElementById('trackProgress');
+        
+        async function loadTracks(month) {
+            loading.style.display = 'block';
+            playlist.style.display = 'none';
+            
+            audioData = await generateTracks(month);
+            
+            loading.style.display = 'none';
+            playlist.style.display = 'block';
+            renderPlaylist();
+            updateTrackProgress();
+        }
+        
+        function renderPlaylist() {
+            playlist.innerHTML = '';
+            audioData.forEach((track, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="track-number">${index + 1}</span>
+                    <span class="track-name">${track.title}</span>
+                    <span class="track-duration">${track.duration}</span>
+                `;
+                li.addEventListener('click', () => {
+                    loadTrack(index);
+                    playTrack();
+                });
+                playlist.appendChild(li);
+            });
+        }
+        
+        function loadTrack(index) {
+            currentIndex = index;
+            currentLoop = 0;
+            const track = audioData[index];
+            audio.src = track.url;
+            currentTrackName.textContent = track.title;
+            totalTime.textContent = track.duration;
+            updateProgress();
+            updateActiveTrack();
+            updateTrackProgress();
+        }
+        
+        function playTrack() {
+            audio.play();
+            isPlaying = true;
+            playBtn.innerHTML = '⏸ 暂停';
+            statusDot.style.display = 'inline-block';
+            statusText.textContent = '正在播放';
+        }
+        
+        function pauseTrack() {
+            audio.pause();
+            isPlaying = false;
+            playBtn.innerHTML = '▶ 播放';
+            statusDot.style.display = 'none';
+            statusText.textContent = '已暂停';
+        }
+        
+        function stopTrack() {
+            audio.pause();
+            audio.currentTime = 0;
+            isPlaying = false;
+            isAutoPlaying = false;
+            currentLoop = 0;
+            playBtn.innerHTML = '▶ 播放';
+            statusDot.style.display = 'none';
+            statusText.textContent = '已停止';
+            progress.style.width = '0%';
+            currentTime.textContent = '0:00';
+            updateLoopInfo();
+        }
+        
+        function prevTrack() {
+            if (currentIndex > 0) {
+                loadTrack(currentIndex - 1);
+                if (isPlaying) {
+                    playTrack();
+                }
+            }
+        }
+        
+        function nextTrack() {
+            if (currentIndex < audioData.length - 1) {
+                loadTrack(currentIndex + 1);
+                if (isPlaying) {
+                    playTrack();
+                }
+            } else {
+                stopTrack();
+            }
+        }
+        
+        function playAll() {
+            if (currentIndex >= audioData.length) {
+                currentIndex = 0;
+            }
+            isAutoPlaying = true;
+            loadTrack(currentIndex);
+            playTrack();
+        }
+        
+        function updateProgress() {
+            const duration = audio.duration;
+            const current = audio.currentTime;
+            const percent = (current / duration) * 100;
+            progress.style.width = `${percent}%`;
+            currentTime.textContent = formatTime(current);
+            if (duration) {
+                totalTime.textContent = formatTime(duration);
+            }
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function updateActiveTrack() {
+            const items = playlist.querySelectorAll('li');
+            items.forEach((item, index) => {
+                item.classList.toggle('active', index === currentIndex);
+            });
+        }
+        
+        function updateTrackProgress() {
+            trackProgress.textContent = `${currentIndex + 1} / ${audioData.length}`;
+        }
+        
+        function updateLoopInfo() {
+            if (loopCount === 0) {
+                loopInfo.textContent = `单曲循环: 无限次`;
+            } else {
+                loopInfo.textContent = `单曲循环: 第 ${currentLoop} / ${loopCount} 次`;
+            }
+        }
+        
+        audio.addEventListener('timeupdate', updateProgress);
+        
+        audio.addEventListener('ended', () => {
+            if (loopCount === 0) {
+                audio.currentTime = 0;
+                audio.play();
+                currentLoop++;
+                updateLoopInfo();
+            } else {
+                currentLoop++;
+                updateLoopInfo();
+                
+                if (currentLoop < loopCount) {
+                    audio.currentTime = 0;
+                    audio.play();
+                } else if (isAutoPlaying && currentIndex < audioData.length - 1) {
+                    nextTrack();
+                } else if (!isAutoPlaying && currentIndex < audioData.length - 1) {
+                    pauseTrack();
+                } else {
+                    stopTrack();
+                }
+            }
+        });
+        
+        audio.addEventListener('loadedmetadata', () => {
+            totalTime.textContent = formatTime(audio.duration);
+        });
+        
+        audio.addEventListener('error', (e) => {
+            console.error('Audio error:', e);
+            if (isPlaying) {
+                pauseTrack();
+            }
+        });
+        
+        playBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                pauseTrack();
+            } else {
+                if (!audio.src || audioData.length === 0) {
+                    if (audioData.length === 0) {
+                        loadTracks(currentMonth);
+                    }
+                    loadTrack(0);
+                }
+                playTrack();
+            }
+        });
+        
+        prevBtn.addEventListener('click', prevTrack);
+        
+        nextBtn.addEventListener('click', nextTrack);
+        
+        playAllBtn.addEventListener('click', playAll);
+        
+        stopBtn.addEventListener('click', stopTrack);
+        
+        loopCountSelect.addEventListener('change', (e) => {
+            loopCount = parseInt(e.target.value);
+            updateLoopInfo();
+        });
+        
+        monthSelect.addEventListener('change', async (e) => {
+            stopTrack();
+            currentMonth = e.target.value;
+            currentIndex = 0;
+            const monthData = months[currentMonth];
+            monthTitle.textContent = `${monthData.name} Edition (${monthData.nameCN})`;
+            await loadTracks(currentMonth);
+        });
+        
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+        
+        updateLoopInfo();
+        loadTracks(currentMonth);
+    </script>
+</body>
+</html>
